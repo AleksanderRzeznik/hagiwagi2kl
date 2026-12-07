@@ -87,124 +87,33 @@ SELECT COUNT(DISTINCT id_klienta) AS liczba_klientow FROM zamowienia WHERE data_
 -- ZADANIE 44
 SELECT d.id_dostawcy, GROUP_CONCAT(DISTINCT p.marka ORDER BY p.marka SEPARATOR ', ') AS marki, COUNT(p.id_produktu) AS liczba_produktow FROM dostawcy d LEFT JOIN produkty p ON p.id_dostawcy = d.id_dostawcy GROUP BY d.id_dostawcy;
 -- ZADANIE 45
-SELECT id_klienta, COUNT(*) AS liczba_zamowien
-FROM zamowienia
-GROUP BY id_klienta
-HAVING COUNT(*) >= 25
-ORDER BY liczba_zamowien DESC;
-
+SELECT id_klienta, COUNT(*) AS liczba_zamowien FROM zamowienia GROUP BY id_klienta HAVING COUNT(*) >= 25 ORDER BY liczba_zamowien DESC;
 -- ZADANIE 46
-SELECT MONTH(z.data_zamowienia) AS miesiac,
-ROUND(SUM(pz.ilosc * pz.cena_jednostkowa *
-(1 - pz.rabat_proc / 100)), 2) AS sprzedaz
-FROM zamowienia z
-JOIN pozycje_zamowien pz ON pz.id_zamowienia = z.id_zamowienia
-WHERE z.data_zamowienia >= '2026-01-01'
-AND z.data_zamowienia < '2027-01-01'
-AND z.status <> 'anulowane'
-GROUP BY MONTH(z.data_zamowienia)
-ORDER BY miesiac;
-
+SELECT MONTH(z.data_zamowienia) AS miesiac, ROUND(SUM(pz.ilosc * pz.cena_jednostkowa * (1 - pz.rabat_proc / 100)), 2) AS sprzedaz FROM zamowienia z JOIN pozycje_zamowien pz ON pz.id_zamowienia = z.id_zamowienia WHERE z.data_zamowienia >= '2026-01-01' AND z.data_zamowienia < '2027-01-01' AND z.status <> 'anulowane' GROUP BY MONTH(z.data_zamowienia) ORDER BY miesiac;
 -- ZADANIE 47
-SELECT COUNT(*) AS wszystkie_zamowienia,
-COUNT(id_pracownika) AS zamowienia_z_pracownikiem,
-COUNT(*) - COUNT(id_pracownika) AS zamowienia_online
-FROM zamowienia;
-
+SELECT COUNT(*) AS wszystkie_zamowienia, COUNT(id_pracownika) AS zamowienia_z_pracownikiem, COUNT(*) - COUNT(id_pracownika) AS zamowienia_online FROM zamowienia;
 -- ZADANIE 48
-SELECT YEAR(data_zamowienia) AS rok,
-status,
-COUNT(*) AS liczba
-FROM zamowienia
-GROUP BY YEAR(data_zamowienia), status WITH ROLLUP;
-
+SELECT YEAR(data_zamowienia) AS rok, status, COUNT(*) AS liczba FROM zamowienia GROUP BY YEAR(data_zamowienia), status WITH ROLLUP; 
 -- ZADANIE 49
-SELECT metoda_platnosci,
-COUNT(*) AS liczba_zamowien,
-ROUND(AVG(koszt_dostawy), 2) AS sredni_koszt_dostawy,
-MAX(koszt_dostawy) AS maksymalny_koszt_dostawy
-FROM zamowienia
-GROUP BY metoda_platnosci
-ORDER BY liczba_zamowien DESC;
-
+SELECT metoda_platnosci, COUNT(*) AS liczba_zamowien, ROUND(AVG(koszt_dostawy), 2) AS sredni_koszt_dostawy, MAX(koszt_dostawy) AS maksymalny_koszt_dostawy FROM zamowienia GROUP BY metoda_platnosci ORDER BY liczba_zamowien DESC;
 -- ZADANIE 50
-SELECT stanowisko,
-COUNT(*) AS liczba_pracownikow,
-ROUND(AVG(pensja), 2) AS srednia_pensja,
-MIN(pensja) AS minimalna_pensja,
-MAX(pensja) AS maksymalna_pensja
-FROM pracownicy
-GROUP BY stanowisko
-HAVING COUNT(*) > 1;
-
+SELECT stanowisko, COUNT(*) AS liczba_pracownikow, ROUND(AVG(pensja), 2) AS srednia_pensja, MIN(pensja) AS minimalna_pensja, MAX(pensja) AS maksymalna_pensja FROM pracownicy GROUP BY stanowisko HAVING COUNT(*) > 1;
 -- ZADANIE 51
-SELECT id_produktu, SUM(ilosc) AS sprzedane_sztuki
-FROM pozycje_zamowien
-GROUP BY id_produktu
-ORDER BY sprzedane_sztuki DESC
-LIMIT 10;
-
+SELECT id_produktu, SUM(ilosc) AS sprzedane_sztuki FROM pozycje_zamowien GROUP BY id_produktu ORDER BY sprzedane_sztuki DESC LIMIT 10;
 -- ZADANIE 52
-SELECT p.nazwa AS produkt,
-k.nazwa AS kategoria,
-d.nazwa AS dostawca,
-p.cena_netto
-FROM produkty p
-JOIN kategorie k ON k.id_kategorii = p.id_kategorii
-JOIN dostawcy d ON d.id_dostawcy = p.id_dostawcy
-ORDER BY k.nazwa, p.cena_netto DESC;
-
+SELECT p.nazwa AS produkt, k.nazwa AS kategoria, d.nazwa AS dostawca, p.cena_netto FROM produkty p JOIN kategorie k ON k.id_kategorii = p.id_kategorii JOIN dostawcy d ON d.id_dostawcy = p.id_dostawcy ORDER BY k.nazwa, p.cena_netto DESC;
 -- ZADANIE 53
-SELECT k.id_klienta, k.imie, k.nazwisko, k.data_rejestracji
-FROM klienci k
-LEFT JOIN zamowienia z ON z.id_klienta = k.id_klienta
-WHERE z.id_zamowienia IS NULL;
-
+SELECT k.id_klienta, k.imie, k.nazwisko, k.data_rejestracji FROM klienci k LEFT JOIN zamowienia z ON z.id_klienta = k.id_klienta WHERE z.id_zamowienia IS NULL;
 -- ZADANIE 54
-SELECT p.kod_produktu, p.nazwa, p.data_dodania
-FROM produkty p
-LEFT JOIN pozycje_zamowien pz ON pz.id_produktu = p.id_produktu
-WHERE pz.id_produktu IS NULL;
-
+SELECT p.kod_produktu, p.nazwa, p.data_dodania FROM produkty p LEFT JOIN pozycje_zamowien pz ON pz.id_produktu = p.id_produktu WHERE pz.id_produktu IS NULL;
 -- ZADANIE 55
-SELECT p.id_pracownika, p.imie, p.nazwisko,
-COALESCE(CONCAT(pr.imie, ' ', pr.nazwisko), 'brak') AS przelozony
-FROM pracownicy p
-LEFT JOIN pracownicy pr ON pr.id_pracownika = p.id_przelozonego;
-
+SELECT p.id_pracownika, p.imie, p.nazwisko, COALESCE(CONCAT(pr.imie, ' ', pr.nazwisko), 'brak') AS przelozony FROM pracownicy p LEFT JOIN pracownicy pr ON pr.id_pracownika = p.id_przelozonego;
 -- ZADANIE 56
-SELECT pod.nazwa AS podkategoria,
-nadrz.nazwa AS kategoria_nadrzedna
-FROM kategorie pod
-JOIN kategorie nadrz ON nadrz.id_kategorii = pod.id_kategorii_nadrzednej
-ORDER BY nadrz.nazwa, pod.nazwa;
-
+SELECT pod.nazwa AS podkategoria, nadrz.nazwa AS kategoria_nadrzedna FROM kategorie pod JOIN kategorie nadrz ON nadrz.id_kategorii = pod.id_kategorii_nadrzednej ORDER BY nadrz.nazwa, pod.nazwa;
 -- ZADANIE 57
-SELECT z.id_zamowienia, z.data_zamowienia,
-CONCAT(k.imie, ' ', k.nazwisko) AS klient,
-COALESCE(CONCAT(p.imie, ' ', p.nazwisko), 'sklep online') AS pracownik,
-ROUND(SUM(pz.ilosc * pz.cena_jednostkowa *
-(1 - pz.rabat_proc / 100)), 2) AS wartosc_zamowienia
-FROM zamowienia z
-JOIN klienci k ON k.id_klienta = z.id_klienta
-LEFT JOIN pracownicy p ON p.id_pracownika = z.id_pracownika
-JOIN pozycje_zamowien pz ON pz.id_zamowienia = z.id_zamowienia
-WHERE z.id_zamowienia BETWEEN 1 AND 20
-GROUP BY z.id_zamowienia, z.data_zamowienia,
-k.imie, k.nazwisko, p.imie, p.nazwisko;
-
+SELECT z.id_zamowienia, z.data_zamowienia, CONCAT(k.imie, ' ', k.nazwisko) AS klient, COALESCE(CONCAT(p.imie, ' ', p.nazwisko), 'sklep online') AS pracownik, ROUND(SUM(pz.ilosc * pz.cena_jednostkowa * (1 - pz.rabat_proc / 100)), 2) AS wartosc_zamowienia FROM zamowienia z JOIN klienci k ON k.id_klienta = z.id_klienta LEFT JOIN pracownicy p ON p.id_pracownika = z.id_pracownika JOIN pozycje_zamowien pz ON pz.id_zamowienia = z.id_zamowienia WHERE z.id_zamowienia BETWEEN 1 AND 20 GROUP BY z.id_zamowienia, z.data_zamowienia, k.imie, k.nazwisko, p.imie, p.nazwisko;
 -- ZADANIE 58
-SELECT k.imie, k.nazwisko, k.miasto,
-ROUND(SUM(pz.ilosc * pz.cena_jednostkowa *
-(1 - pz.rabat_proc / 100)), 2) AS suma_wydatkow
-FROM klienci k
-JOIN zamowienia z ON z.id_klienta = k.id_klienta
-JOIN pozycje_zamowien pz ON pz.id_zamowienia = z.id_zamowienia
-WHERE z.status <> 'anulowane'
-GROUP BY k.id_klienta, k.imie, k.nazwisko, k.miasto
-ORDER BY suma_wydatkow DESC
-LIMIT 5;
-
+SELECT k.imie, k.nazwisko, k.miasto, ROUND(SUM(pz.ilosc * pz.cena_jednostkowa * (1 - pz.rabat_proc / 100)), 2) AS suma_wydatkow FROM klienci k JOIN zamowienia z ON z.id_klienta = k.id_klienta JOIN pozycje_zamowien pz ON pz.id_zamowienia = z.id_zamowienia WHERE z.status <> 'anulowane' GROUP BY k.id_klienta, k.imie, k.nazwisko, k.miasto ORDER BY suma_wydatkow DESC LIMIT 5;
 -- ZADANIE 59
 SELECT kn.nazwa AS kategoria_nadrzedna, ROUND(SUM(pz.ilosc * pz.cena_jednostkowa * (1 - pz.rabat_proc / 100)), 2) AS sprzedaz FROM pozycje_zamowien pz JOIN zamowienia z ON z.id_zamowienia = pz.id_zamowienia JOIN produkty p ON p.id_produktu = pz.id_produktu JOIN kategorie kp ON kp.id_kategorii = p.id_kategorii JOIN kategorie kn ON kn.id_kategorii = kp.id_kategorii_nadrzednej WHERE z.status <> 'anulowane' GROUP BY kn.id_kategorii, kn.nazwa ORDER BY sprzedaz DESC;
 -- ZADANIE 60
