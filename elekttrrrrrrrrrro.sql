@@ -61,22 +61,11 @@ SELECT id_zamowienia,DATE_FORMAT(data_zamowienia, '%d.%m.%Y %H:%i') AS data_sfor
 -- ZADANIE 31
 SELECT ELT(WEEKDAY(data_zamowienia) + 1,'Poniedziałek', 'Wtorek', 'Środa', 'Czwartek','Piątek', 'Sobota', 'Niedziela') AS dzien_tygodnia,COUNT(*) AS liczba_zamowien FROM zamowieniaGROUP BY WEEKDAY(data_zamowienia)ORDER BY WEEKDAY(data_zamowienia);
 -- ZADANIE 32
-SELECT COUNT(*) AS liczba_zamowien
-FROM zamowienia
-WHERE WEEKDAY(data_zamowienia) IN (5, 6)
-AND TIME(data_zamowienia) > '20:00:00';
-
+SELECT COUNT(*) AS liczba_zamowien FROM zamowienia WHERE WEEKDAY(data_zamowienia) IN (5, 6) AND TIME(data_zamowienia) > '20:00:00';
 -- ZADANIE 33
-SELECT id_zamowienia, data_dostarczenia,
-DATE_ADD(data_dostarczenia, INTERVAL 14 DAY) AS termin_zwrotu
-FROM zamowienia
-WHERE data_dostarczenia >= '2026-10-01'
-AND data_dostarczenia < '2026-11-01';
-
+SELECT id_zamowienia, data_dostarczenia, DATE_ADD(data_dostarczenia, INTERVAL 14 DAY) AS termin_zwrotu FROM zamowienia WHERE data_dostarczenia >= '2026-10-01' AND data_dostarczenia < '2026-11-01';
 -- ZADANIE 34
-SELECT YEAR(data_zamowienia) AS rok,
-QUARTER(data_zamowienia) AS kwartal,
-COUNT(*) AS liczba_zamowien
+SELECT YEAR(data_zamowienia) AS rok, QUARTER(data_zamowienia) AS kwartal, COUNT(*) AS liczba_zamowien
 FROM zamowienia
 GROUP BY YEAR(data_zamowienia), QUARTER(data_zamowienia)
 ORDER BY rok, kwartal;
@@ -276,15 +265,7 @@ ORDER BY suma_wydatkow DESC
 LIMIT 5;
 
 -- ZADANIE 59
-SELECT kn.nazwa AS kategoria_nadrzedna,
-ROUND(SUM(pz.ilosc * pz.cena_jednostkowa *
-(1 - pz.rabat_proc / 100)), 2) AS sprzedaz
-FROM pozycje_zamowien pz
-JOIN zamowienia z ON z.id_zamowienia = pz.id_zamowienia
-JOIN produkty p ON p.id_produktu = pz.id_produktu
-JOIN kategorie kp ON kp.id_kategorii = p.id_kategorii
-JOIN kategorie kn ON kn.id_kategorii = kp.id_kategorii_nadrzednej
-WHERE z.status <> 'anulowane' GROUP BY kn.id_kategorii, kn.nazwa ORDER BY sprzedaz DESC;
+SELECT kn.nazwa AS kategoria_nadrzedna, ROUND(SUM(pz.ilosc * pz.cena_jednostkowa * (1 - pz.rabat_proc / 100)), 2) AS sprzedaz FROM pozycje_zamowien pz JOIN zamowienia z ON z.id_zamowienia = pz.id_zamowienia JOIN produkty p ON p.id_produktu = pz.id_produktu JOIN kategorie kp ON kp.id_kategorii = p.id_kategorii JOIN kategorie kn ON kn.id_kategorii = kp.id_kategorii_nadrzednej WHERE z.status <> 'anulowane' GROUP BY kn.id_kategorii, kn.nazwa ORDER BY sprzedaz DESC;
 -- ZADANIE 60
 SELECT p.imie, p.nazwisko, p.stanowisko FROM pracownicy pLEFT JOIN zamowienia z ON z.id_pracownika = p.id_pracownika WHERE z.id_zamowienia IS NULL;
 -- ZADANIE 61
