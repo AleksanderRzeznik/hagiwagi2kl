@@ -111,16 +111,3 @@ SELECT p.id_pracownika, p.imie, p.nazwisko, COALESCE(CONCAT(pr.imie, ' ', pr.naz
 -- ZADANIE 56
 SELECT pod.nazwa AS podkategoria, nadrz.nazwa AS kategoria_nadrzedna FROM kategorie pod JOIN kategorie nadrz ON nadrz.id_kategorii = pod.id_kategorii_nadrzednej ORDER BY nadrz.nazwa, pod.nazwa;
 -- ZADANIE 57
-SELECT z.id_zamowienia, z.data_zamowienia, CONCAT(k.imie, ' ', k.nazwisko) AS klient, COALESCE(CONCAT(p.imie, ' ', p.nazwisko), 'sklep online') AS pracownik, ROUND(SUM(pz.ilosc * pz.cena_jednostkowa * (1 - pz.rabat_proc / 100)), 2) AS wartosc_zamowienia FROM zamowienia z JOIN klienci k ON k.id_klienta = z.id_klienta LEFT JOIN pracownicy p ON p.id_pracownika = z.id_pracownika JOIN pozycje_zamowien pz ON pz.id_zamowienia = z.id_zamowienia WHERE z.id_zamowienia BETWEEN 1 AND 20 GROUP BY z.id_zamowienia, z.data_zamowienia, k.imie, k.nazwisko, p.imie, p.nazwisko;
--- ZADANIE 58
-SELECT k.imie, k.nazwisko, k.miasto, ROUND(SUM(pz.ilosc * pz.cena_jednostkowa * (1 - pz.rabat_proc / 100)), 2) AS suma_wydatkow FROM klienci k JOIN zamowienia z ON z.id_klienta = k.id_klienta JOIN pozycje_zamowien pz ON pz.id_zamowienia = z.id_zamowienia WHERE z.status <> 'anulowane' GROUP BY k.id_klienta, k.imie, k.nazwisko, k.miasto ORDER BY suma_wydatkow DESC LIMIT 5;
--- ZADANIE 59
-SELECT kn.nazwa AS kategoria_nadrzedna, ROUND(SUM(pz.ilosc * pz.cena_jednostkowa * (1 - pz.rabat_proc / 100)), 2) AS sprzedaz FROM pozycje_zamowien pz JOIN zamowienia z ON z.id_zamowienia = pz.id_zamowienia JOIN produkty p ON p.id_produktu = pz.id_produktu JOIN kategorie kp ON kp.id_kategorii = p.id_kategorii JOIN kategorie kn ON kn.id_kategorii = kp.id_kategorii_nadrzednej WHERE z.status <> 'anulowane' GROUP BY kn.id_kategorii, kn.nazwa ORDER BY sprzedaz DESC;
--- ZADANIE 60
-SELECT p.imie, p.nazwisko, p.stanowisko FROM pracownicy pLEFT JOIN zamowienia z ON z.id_pracownika = p.id_pracownika WHERE z.id_zamowienia IS NULL;
--- ZADANIE 61
-SELECT p.imie, p.nazwisko, COUNT(*) AS liczba_zamowien FROM pracownicy p JOIN zamowienia z ON z.id_pracownika = p.id_pracownika WHERE z.status <> 'anulowane' GROUP BY p.id_pracownika, p.imie, p.nazwisko ORDER BY liczba_zamowien DESC; 
--- ZADANIE 62
-SELECT d.nazwa, d.kraj, COALESCE(SUM(pz.ilosc), 0) AS sprzedane_sztuki FROM dostawcy d LEFT JOIN produkty p ON p.id_dostawcy = d.id_dostawcy LEFT JOIN pozycje_zamowien pz ON pz.id_produktu = p.id_produktu GROUP BY d.id_dostawcy, d.nazwa, d.kraj ORDER BY sprzedane_sztuki DESC;
--- ZADANIE 63
-SELECT z.id_zamowienia, z.data_zamowienia, k.imie, k.nazwisko, pz.ilosc, pz.cena_jednostkowa FROM zamowienia z JOIN klienci k ON k.id_klienta = z.id_klienta JOIN pozycje_zamowien pz ON pz.id_zamowienia = z.id_zamowienia JOIN produkty p ON p.id_produktu = pz.id_produktu WHERE p.nazwa = 'Sony PlayStation 5' ORDER BY z.data_zamowienia DESC LIMIT 10;
