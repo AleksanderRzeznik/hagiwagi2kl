@@ -65,86 +65,27 @@ SELECT COUNT(*) AS liczba_zamowien FROM zamowienia WHERE WEEKDAY(data_zamowienia
 -- ZADANIE 33
 SELECT id_zamowienia, data_dostarczenia, DATE_ADD(data_dostarczenia, INTERVAL 14 DAY) AS termin_zwrotu FROM zamowienia WHERE data_dostarczenia >= '2026-10-01' AND data_dostarczenia < '2026-11-01';
 -- ZADANIE 34
-SELECT YEAR(data_zamowienia) AS rok, QUARTER(data_zamowienia) AS kwartal, COUNT(*) AS liczba_zamowien
-FROM zamowienia
-GROUP BY YEAR(data_zamowienia), QUARTER(data_zamowienia)
-ORDER BY rok, kwartal;
-
+SELECT YEAR(data_zamowienia) AS rok, QUARTER(data_zamowienia) AS kwartal, COUNT(*) AS liczba_zamowien FROM zamowienia GROUP BY YEAR(data_zamowienia), QUARTER(data_zamowienia) ORDER BY rok, kwartal;
 -- ZADANIE 35
-SELECT id_klienta, imie, nazwisko, data_rejestracji
-FROM klienci
-WHERE DAY(data_rejestracji) = DAY(LAST_DAY(data_rejestracji));
-
+SELECT id_klienta, imie, nazwisko, data_rejestracji FROM klienci WHERE DAY(data_rejestracji) = DAY(LAST_DAY(data_rejestracji)); 
 -- ZADANIE 36
-SELECT id_zamowienia, status, data_zamowienia,
-TIMESTAMPDIFF(HOUR, data_zamowienia, '2026-11-23 12:00:00') AS godziny_oczekiwania
-FROM zamowienia
-WHERE status IN ('nowe', 'oplacone')
-AND data_zamowienia < '2026-11-22 12:00:00'
-ORDER BY godziny_oczekiwania DESC;
-
+SELECT id_zamowienia, status, data_zamowienia, TIMESTAMPDIFF(HOUR, data_zamowienia, '2026-11-23 12:00:00') AS godziny_oczekiwania FROM zamowienia WHERE status IN ('nowe', 'oplacone') AND data_zamowienia < '2026-11-22 12:00:00' ORDER BY godziny_oczekiwania DESC;
 -- ZADANIE 37
-SELECT id_pracownika, imie, nazwisko,
-TIMESTAMPDIFF(YEAR, data_zatrudnienia, '2026-11-23') AS lata,
-MOD(TIMESTAMPDIFF(MONTH, data_zatrudnienia, '2026-11-23'), 12) AS dodatkowe_miesiace
-FROM pracownicy
-ORDER BY TIMESTAMPDIFF(MONTH, data_zatrudnienia, '2026-11-23') DESC;
-
+SELECT id_pracownika, imie, nazwisko, TIMESTAMPDIFF(YEAR, data_zatrudnienia, '2026-11-23') AS lata, MOD(TIMESTAMPDIFF(MONTH, data_zatrudnienia, '2026-11-23'), 12) AS dodatkowe_miesiace FROM pracownicy ORDER BY TIMESTAMPDIFF(MONTH, data_zatrudnienia, '2026-11-23') DESC;
 -- ZADANIE 38
-SELECT imie, nazwisko,
-DAY(data_urodzenia) AS dzien_urodzin,
-YEAR(data_urodzenia) AS rok_urodzenia
-FROM klienci
-WHERE MONTH(data_urodzenia) = 11
-ORDER BY dzien_urodzin;
-
+SELECT imie, nazwisko, DAY(data_urodzenia) AS dzien_urodzin, YEAR(data_urodzenia) AS rok_urodzenia FROM klienci WHERE MONTH(data_urodzenia) = 11 ORDER BY dzien_urodzin;
 -- ZADANIE 39
-SELECT MONTH(data_zamowienia) AS miesiac,
-COUNT(*) AS liczba_zamowien
-FROM zamowienia
-WHERE data_zamowienia >= '2025-01-01'
-AND data_zamowienia < '2026-01-01'
-GROUP BY MONTH(data_zamowienia)
-ORDER BY miesiac;
-
+SELECT MONTH(data_zamowienia) AS miesiac, COUNT(*) AS liczba_zamowien FROM zamowienia WHERE data_zamowienia >= '2025-01-01' AND data_zamowienia < '2026-01-01' GROUP BY MONTH(data_zamowienia) ORDER BY miesiac;
 -- ZADANIE 40
-SELECT COUNT(*) AS liczba_produktow,
-MIN(cena_netto) AS najnizsza_cena,
-MAX(cena_netto) AS najwyzsza_cena,
-ROUND(AVG(cena_netto), 2) AS srednia_cena,
-SUM(stan_magazynowy) AS laczny_stan_magazynowy
-FROM produkty;
-
+SELECT COUNT(*) AS liczba_produktow, MIN(cena_netto) AS najnizsza_cena, MAX(cena_netto) AS najwyzsza_cena, ROUND(AVG(cena_netto), 2) AS srednia_cena, SUM(stan_magazynowy) AS laczny_stan_magazynowy FROM produkty;
 -- ZADANIE 41
-SELECT miasto, COUNT(*) AS liczba_klientow
-FROM klienci
-GROUP BY miasto
-HAVING COUNT(*) >= 20
-ORDER BY liczba_klientow DESC;
-
+SELECT miasto, COUNT(*) AS liczba_klientow FROM klienci GROUP BY miasto HAVING COUNT(*) >= 20 ORDER BY liczba_klientow DESC; 
 -- ZADANIE 42
-SELECT z.status,
-COUNT(DISTINCT z.id_zamowienia) AS liczba_zamowien,
-ROUND(SUM(pz.ilosc * pz.cena_jednostkowa *
-(1 - pz.rabat_proc / 100)), 2) AS wartosc_pozycji
-FROM zamowienia z
-JOIN pozycje_zamowien pz ON pz.id_zamowienia = z.id_zamowienia
-GROUP BY z.status;
-
+SELECT z.status, COUNT(DISTINCT z.id_zamowienia) AS liczba_zamowien, ROUND(SUM(pz.ilosc * pz.cena_jednostkowa * (1 - pz.rabat_proc / 100)), 2) AS wartosc_pozycji FROM zamowienia z JOIN pozycje_zamowien pz ON pz.id_zamowienia = z.id_zamowienia GROUP BY z.status;
 -- ZADANIE 43
-SELECT COUNT(DISTINCT id_klienta) AS liczba_klientow
-FROM zamowienia
-WHERE data_zamowienia >= '2025-01-01'
-AND data_zamowienia < '2026-01-01';
-
+SELECT COUNT(DISTINCT id_klienta) AS liczba_klientow FROM zamowienia WHERE data_zamowienia >= '2025-01-01' AND data_zamowienia < '2026-01-01';
 -- ZADANIE 44
-SELECT d.id_dostawcy,
-GROUP_CONCAT(DISTINCT p.marka ORDER BY p.marka SEPARATOR ', ') AS marki,
-COUNT(p.id_produktu) AS liczba_produktow
-FROM dostawcy d
-LEFT JOIN produkty p ON p.id_dostawcy = d.id_dostawcy
-GROUP BY d.id_dostawcy;
-
+SELECT d.id_dostawcy, GROUP_CONCAT(DISTINCT p.marka ORDER BY p.marka SEPARATOR ', ') AS marki, COUNT(p.id_produktu) AS liczba_produktow FROM dostawcy d LEFT JOIN produkty p ON p.id_dostawcy = d.id_dostawcy GROUP BY d.id_dostawcy;
 -- ZADANIE 45
 SELECT id_klienta, COUNT(*) AS liczba_zamowien
 FROM zamowienia
